@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloudblitz | DevOps Platform</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            color: #f8fafc;
+            background: linear-gradient(135deg, #0f172a, #172554);
+            text-align: center;
+        }
+        main {
+            width: min(680px, 100%);
+            padding: 48px 28px;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, .88);
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+        }
+        h1 { margin: 0; color: #38bdf8; font-size: clamp(42px, 9vw, 64px); letter-spacing: 3px; }
+        h2 { margin-top: 18px; }
+        p { color: #cbd5e1; line-height: 1.6; }
+        button {
+            margin-top: 20px; padding: 14px 24px; border: 0;
+            border-radius: 9px; background: #38bdf8; color: #082f49;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        button:disabled { opacity: .6; cursor: wait; }
+        #result { margin-top: 24px; color: #e2e8f0; line-height: 1.8; }
+        .ok { color: #4ade80; }
+        .error { color: #fca5a5; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>CLOUDBLITZ</h1>
+    <h2>Welcome to Our DevOps Platform</h2>
+    <p>Java Spring Boot + Docker Compose + MySQL</p>
+    <button id="checkButton" onclick="checkStatus()">Check Application Status</button>
+    <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+async function checkStatus() {
+    const button = document.getElementById("checkButton");
+    const result = document.getElementById("result");
+    button.disabled = true;
+    result.textContent = "Checking services...";
+
+    try {
+        const response = await fetch("/api/status");
+        if (!response.ok) {
+            throw new Error("API returned HTTP " + response.status);
+        }
+        const data = await response.json();
+
+        result.innerHTML = `
+            <h3 class="ok">${data.message}</h3>
+            <div>Frontend: ${data.frontend}</div>
+            <div>Backend: ${data.backend}</div>
+            <div>Database: ${data.database}</div>
+            <div>Visitors in database: ${data.visitors}</div>
+        `;
+    } catch (error) {
+        result.innerHTML = `<p class="error">Application check failed: ${error.message}</p>`;
+    } finally {
+        button.disabled = false;
+    }
+}
+</script>
+</body>
+</html>

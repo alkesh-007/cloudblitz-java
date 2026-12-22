@@ -1,0 +1,56 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: cloudblitz-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - cloudblitz-network
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: cloudblitz-backend
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: cloudblitz
+      DB_USER: clouduser
+      DB_PASSWORD: cloudpass
+    expose:
+      - "8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cloudblitz-network
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    container_name: cloudblitz-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: cloudblitz
+      MYSQL_USER: clouduser
+      MYSQL_PASSWORD: cloudpass
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - cloudblitz-network
+    restart: unless-stopped
+
+networks:
+  cloudblitz-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
